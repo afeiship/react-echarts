@@ -1,0 +1,132 @@
+/**
+ * 图表生命周期测试
+ * 用假的 `window.echarts` 绕开真实 canvas 渲染，验证：
+ * - init / setOption / onReady 是否按预期调用
+ * - 深度相等的新 option 不会触发 setOption
+ * - option 变化会同步到图表实例
+ * - 卸载时 dispose 实例
+ * - useCommand 能通过事件总线触发预加载
+ */
+import { render, screen, waitFor } from '@testing-library/react';
+import '@testing-library/jest-dom';
+import ReactEcharts, { useCommand } from '../src';
+import { loadEcharts } from '../src/load-echarts';
+
+// 让 `loadEcharts` 可以被断言，同时保留真实实现（命中 window.echarts 时立即 resolve）
+vi.mock('../src/load-echarts', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/load-echarts')>();
+  const mocked = vi.fn(actual.loadEcharts);
+  return { ...actual, loadEcharts: mocked, default: mocked };
+});
+
+const createFakeChart = () => ({
+  setOption: vi.fn(),
+  resize: vi.fn(),
+  dispose: vi.fn(),
+  on: vi.fn(),
+});
+
+const mockEcharts = () => {
+  const chart = createFakeChart();
+  const echarts = { init: vi.fn(() => chart), registerTheme: vi.fn() };
+  window.echarts = echarts as never;
+  return { chart, echarts };
+};
+
+const optionOf = (data: number[]) => ({
+  xAxis: { data: ['A', 'B'] },
+  series: [{ type: 'bar' as const, data }],
+});
+
+describe('ReactEcharts (chart)', () => {
+  afterEach(() => {
+    delete window.echarts;
+    vi.clearAllMocks();
+  });
+
+  it('should init the chart, apply option and call onReady', async () => {
+    const { chart, echarts } = mockEcharts();
+    const onReady = vi.fn();
+    const opt = optionOf([1, 2]);
+
+    render(<ReactEcharts option={opt} onReady={onReady} />);
+
+    await waitFor(() => expect(onReady).toHaveBeenCalledTimes(1));
+    expect(echarts.init).toHaveBeenCalledWith(expect.any(HTMLDivElement), undefined, undefined);
+    expect(chart.setOption).toHaveBeenCalledWith(opt);
+    expect(onReady).toHaveBeenCalledWith({ chart, echarts });
+  });
+
+  it('should pass theme and initOptions to echarts.init', async () => {
+    const { echarts } = mockEcharts();
+
+    render(<ReactEcharts theme="dark" initOptions={{ renderer: 'svg' }} />);
+
+    await waitFor(() => expect(echarts.init).toHaveBeenCalled());
+    expect(echarts.init).toHaveBeenCalledWith(expect.any(HTMLDivElement), 'dark', {
+      renderer: 'svg',
+    });
+  });
+
+  it('should hide the spinner once ready', async () => {
+    mockEcharts();
+    const { container } = render(<ReactEcharts />);
+
+    await waitFor(() => expect(container.querySelector('.react-echarts__spinner')).toBeNull());
+  });
+
+  it('should skip setOption when option is deeply equal', async () => {
+    const { chart } = mockEcharts();
+    const { rerender } = render(<ReactEcharts option={optionOf([1, 2])} />);
+
+    await waitFor(() => expect(chart.setOption).toHaveBeenCalledTimes(1));
+    rerender(<ReactEcharts option={optionOf([1, 2])} />);
+
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(chart.setOption).toHaveBeenCalledTimes(1);
+  });
+
+  it('should setOption again when option changes', async () => {
+    const { chart } = mockEcharts();
+    const { rerender } = render(<ReactEcharts option={optionOf([1, 2])} />);
+
+    await waitFor(() => expect(chart.setOption).toHaveBeenCalledTimes(1));
+    const next = optionOf([3, 4]);
+    rerender(<ReactEcharts option={next} />);
+
+    await waitFor(() => expect(chart.setOption).toHaveBeenLastCalledWith(next));
+  });
+
+  it('should dispose the chart on unmount', async () => {
+    const { chart } = mockEcharts();
+    const { unmount } = render(<ReactEcharts />);
+
+    await waitFor(() => expect(loadEcharts).toHaveBeenCalled());
+    expect(chart.dispose).not.toHaveBeenCalled();
+    unmount();
+    expect(chart.dispose).toHaveBeenCalledTimes(1);
+  });
+
+  it('should preload echarts when useCommand emits loadEcharts', async () => {
+    mockEcharts();
+
+    const Consumer = () => {
+      const { loadEcharts: command } = useCommand('named-chart');
+      return <button onClick={command}>load</button>;
+    };
+
+    render(
+      <>
+        <ReactEcharts name="named-chart" />
+        <Consumer />
+      </>
+    );
+
+    await waitFor(() => expect(loadEcharts).toHaveBeenCalledTimes(1));
+    screen.getByText('load').click();
+    expect(loadEcharts).toHaveBeenCalledTimes(2);
+    expect(loadEcharts).toHaveBeenLastCalledWith(
+      'https://cdnjs.cloudflare.com/ajax/libs/echarts/6.1.0/echarts.min.js'
+    );
+  });
+});

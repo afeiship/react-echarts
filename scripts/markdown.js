@@ -1,27 +1,16 @@
-import fs from 'fs';
+/**
+ * 由 `scripts/TEMPLATE.md` 生成 README.md，并把 example 的 App 源码嵌入 usage。
+ * 单独通过 `pnpm docs` 触发，不挂在 build 上，避免 demo 改动让 README 变脏。
+ */
+import { readFileSync, writeFileSync } from 'node:fs';
 import indentString from 'indent-string';
-import '@jswork/next-replace-in-file';
 
-nx.declare({
-  statics: {
-    init: function() {
-      const instance = new this();
-      instance.reset();
-      instance.replace();
-    },
-  },
-  methods: {
-    reset: function() {
-      fs.copyFileSync('./scripts/TEMPLATE.md', './README.md');
-    },
-    replace: function() {
-      const docApp = fs.readFileSync('./packages/example/src/App.tsx').toString();
+const ROOT = new URL('..', import.meta.url);
+const read = (inPath) => readFileSync(new URL(inPath, ROOT), 'utf8');
 
-      nx.replaceInFile('README.md', [
-        ['__GENERATE_DAPP__', indentString(docApp, 2).trimEnd()],
-        ['@jswork/react-echarts/src', '@jswork/react-echarts'],
-        ['src/style.scss', 'dist/style.scss'],
-      ]);
-    },
-  },
-});
+const template = read('scripts/TEMPLATE.md');
+const demo = indentString(read('packages/example/src/app.tsx'), 2).trimEnd();
+const readme = template.replace('__GENERATE_DAPP__', demo);
+
+writeFileSync(new URL('README.md', ROOT), readme);
+console.log('[docs] README.md generated from scripts/TEMPLATE.md');

@@ -20,7 +20,12 @@
     "strict": true,
     "noUnusedLocals": false,
     "noUnusedParameters": false,
-    "noFallthroughCasesInSwitch": true
+    "noFallthroughCasesInSwitch": true,
+
+    /* demo aliases `packages/lib/src` so no build is required before typecheck */
+    "paths": {
+      "@jswork/react-echarts": ["../lib/src/index.tsx"]
+    }
   },
   "include": ["src"],
   "references": [{ "path": "./tsconfig.node.json" }]

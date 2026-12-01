@@ -1,0 +1,71 @@
+# @jswork/react-echarts
+
+> React function-component wrapper for Apache ECharts 6.x. ECharts is lazily loaded from a CDN,
+> so it never enters the consumer's bundle. React 18/19, TypeScript first.
+
+## Installation
+
+```bash
+pnpm add @jswork/react-echarts echarts
+```
+
+`echarts` is a peer dependency used for types only; the runtime script is injected by the component
+(default: https://cdnjs.cloudflare.com/ajax/libs/echarts/6.1.0/echarts.min.js).
+
+## Basic usage
+
+```tsx
+import ReactEcharts from '@jswork/react-echarts';
+import '@jswork/react-echarts/style.css';
+
+<ReactEcharts
+  style={{ width: '100%', height: 400 }}
+  option={{ xAxis: { data: ['A', 'B'] }, yAxis: {}, series: [{ type: 'bar', data: [1, 2] }] }}
+  onReady={({ chart, echarts }) => console.log(chart, echarts)}
+/>;
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `name` | `string` | `'@'` | Identity name used by the event bus |
+| `option` | `EChartsOption` | `{}` | Chart option, applied only when deeply changed |
+| `initOptions` | `EChartsInitOpts` | `undefined` | Third argument of `echarts.init` |
+| `theme` | `string \| object \| null` | `null` | Theme name or theme object |
+| `scriptURL` | `string` | echarts 6.1.0 CDN | Script URL |
+| `onReady` | `({ chart, echarts }) => void` | `undefined` | Fired once the chart instance exists |
+| `ref` | `Ref<HTMLDivElement>` | - | Root DOM node |
+| `className` | `string` | `''` | Extra class merged with `react-echarts` |
+
+All native `div` props are forwarded. The root always carries `data-component="react-echarts"`.
+
+## Hooks and statics
+
+```tsx
+import ReactEcharts, { useCommand } from '@jswork/react-echarts';
+
+const { loadEcharts } = useCommand(); // or useCommand('my-chart')
+loadEcharts(); // preload the script of the instance named 'my-chart'
+
+ReactEcharts.loadEcharts(); // preload without an instance
+ReactEcharts.version; // package version
+ReactEcharts.event; // shared EventMitt bus
+ReactEcharts.events; // ['loadEcharts']
+```
+
+## Behaviour
+
+- Container must have a size; the chart fills it.
+- `ResizeObserver` calls `chart.resize()` on container changes.
+- Chart is disposed and the observer disconnected on unmount.
+- Option updates are guarded by `fast-deep-equal`, so an equal new object is a no-op.
+- Nothing runs during SSR; echarts is loaded in the browser only.
+
+## Exported types
+
+```ts
+export type ReactEchartsProps = React.ComponentPropsWithRef<'div'> & { ... };
+export type OnReadyCallback = (params: { chart: EChartsType; echarts: EchartsModule }) => void;
+export type { EChartsOption, EChartsInitOpts, EChartsType } from 'echarts';
+```

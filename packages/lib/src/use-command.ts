@@ -1,17 +1,19 @@
-import RcComponent from '.';
+import { DEFAULT_NAME } from './constants';
+import { execute } from './event-bus';
 
-const useCommand = (inName?: string) => {
-  const name = inName || '@';
-  const execute = (command: string, ...args: any[]) =>
-    RcComponent.event.emit(`${name}:${command}`, ...args);
+/**
+ * Talk to a mounted `ReactEcharts` instance through the shared event bus.
+ * @param inName - The `name` of the target component, defaults to `'@'`.
+ */
+export const useCommand = (inName?: string) => {
+  const name = inName || DEFAULT_NAME;
 
-  // the command repository:
-  // todo: 这里有待优化，emit 并不支持异步
-  const loadEcharts = () => execute('loadEcharts');
+  /**
+   * Ask the instance to (pre)load the echarts script.
+   */
+  const loadEcharts = () => execute(name, 'loadEcharts');
 
-  return {
-    loadEcharts,
-  };
+  return { loadEcharts };
 };
 
 export default useCommand;
