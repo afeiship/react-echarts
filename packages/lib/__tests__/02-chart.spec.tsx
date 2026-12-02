@@ -5,11 +5,11 @@
  * - 深度相等的新 option 不会触发 setOption
  * - option 变化会同步到图表实例
  * - 卸载时 dispose 实例
- * - useCommand 能通过事件总线触发预加载
+ * - 静态 preload() 能预加载 echarts 脚本
  */
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import ReactEcharts, { useCommand } from '../src';
+import ReactEcharts from '../src';
 import { loadEcharts } from '../src/load-echarts';
 
 // 让 `loadEcharts` 可以被断言，同时保留真实实现（命中 window.echarts 时立即 resolve）
@@ -146,25 +146,13 @@ describe('ReactEcharts (chart)', () => {
     expect(chart.dispose).toHaveBeenCalledTimes(1);
   });
 
-  it('should preload echarts when useCommand emits loadEcharts', async () => {
+  it('should preload echarts via static preload()', async () => {
     mockEcharts();
 
-    const Consumer = () => {
-      const { loadEcharts: command } = useCommand('named-chart');
-      return <button onClick={command}>load</button>;
-    };
+    ReactEcharts.preload();
 
-    render(
-      <>
-        <ReactEcharts name="named-chart" />
-        <Consumer />
-      </>
-    );
-
-    await waitFor(() => expect(loadEcharts).toHaveBeenCalledTimes(1));
-    screen.getByText('load').click();
-    expect(loadEcharts).toHaveBeenCalledTimes(2);
-    expect(loadEcharts).toHaveBeenLastCalledWith(
+    await waitFor(() => expect(loadEcharts).toHaveBeenCalled());
+    expect(loadEcharts).toHaveBeenCalledWith(
       'https://cdnjs.cloudflare.com/ajax/libs/echarts/6.1.0/echarts.min.js'
     );
   });

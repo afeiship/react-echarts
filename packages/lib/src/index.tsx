@@ -2,10 +2,8 @@ import cx from 'classnames';
 import fde from 'fast-deep-equal';
 import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
 import type { EChartsInitOpts, EChartsOption, EChartsType } from 'echarts';
-import { CLASS_NAME, DEFAULT_NAME, EVENTS, SCRIPT_URL } from './constants';
-import { eventBus } from './event-bus';
+import { CLASS_NAME, SCRIPT_URL } from './constants';
 import { loadEcharts, type EchartsModule } from './load-echarts';
-import { useCommand } from './use-command';
 
 import { version as PKG_VERSION } from '../package.json';
 
@@ -53,9 +51,7 @@ export type ReactEchartsProps = React.ComponentPropsWithRef<'div'> & {
 
 const ReactEchartsRender = forwardRef<HTMLDivElement, ReactEchartsProps>((props, ref) => {
   const {
-    name = DEFAULT_NAME,
-    className,
-    option = {},
+    className,    option = {},
     initOptions,
     theme,
     scriptURL = SCRIPT_URL,
@@ -131,16 +127,6 @@ const ReactEchartsRender = forwardRef<HTMLDivElement, ReactEchartsProps>((props,
     chart.setOption(option);
   }, [option]);
 
-  // event bus commands
-  useEffect(() => {
-    const listener = eventBus.on(`${name}:loadEcharts`, () => {
-      loadEcharts(scriptURL).catch((error) => {
-        console.error('[react-echarts] failed to load echarts:', error);
-      });
-    });
-    return () => listener.destroy();
-  }, [name, scriptURL]);
-
   return (
     <div {...rest} ref={setRoot} data-component={CLASS_NAME} className={cx(CLASS_NAME, className)}>
       {/* inline size keeps the chart visible even when `style.css` is not imported */}
@@ -163,14 +149,11 @@ ReactEchartsRender.displayName = CLASS_NAME;
 
 const ReactEcharts = Object.assign(ReactEchartsRender, {
   version: VERSION,
-  events: EVENTS,
-  event: eventBus,
   /**
    * Preload the echarts script without rendering a chart.
    */
-  loadEcharts: (inUrl: string = SCRIPT_URL) => loadEcharts(inUrl),
+  preload: (inUrl: string = SCRIPT_URL) => loadEcharts(inUrl),
 });
 
-export { useCommand };
 export type { EChartsInitOpts, EChartsOption, EChartsType };
 export default ReactEcharts;
