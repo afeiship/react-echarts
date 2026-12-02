@@ -6,6 +6,11 @@
 }
 
 /**
+ * Dedicated mount node for echarts. zrender wipes its children on init/dispose,
+ * so React never renders anything inside it. Its size is set inline by the component.
+ */
+
+/**
  * Placeholder shown until `echarts` finishes loading.
  */
 .react-echarts__spinner {

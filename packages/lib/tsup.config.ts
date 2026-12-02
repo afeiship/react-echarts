@@ -1,8 +1,5 @@
-import { readFileSync } from 'node:fs';
 import { defineConfig } from 'tsup';
 import lightningCssPlugin from '@jswork/tsup-plugin-lightningcss';
-
-const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
 
 export default defineConfig({
   entry: ['src/index.tsx'],
@@ -17,7 +14,7 @@ export default defineConfig({
   bundle: true,
 
   // `echarts` is loaded at runtime from a CDN, so the types only exist at build time.
-  define: { __VERSION__: JSON.stringify(pkg.version) },
+  // `version` is read from package.json in src, so no build-time define is needed.
   esbuildPlugins: [
     // CSS compiled with Lightning CSS in the same build (minify + targets + nesting)
     lightningCssPlugin({

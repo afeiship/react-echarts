@@ -2,7 +2,10 @@
   "compilerOptions": {
     "module": "esnext",
     "target": "es2020",
-    "lib": ["es2020", "dom"],
+    "lib": [
+      "es2020",
+      "dom"
+    ],
     "allowJs": false,
     "jsx": "react-jsx",
     "moduleResolution": "bundler",
@@ -15,8 +18,17 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "skipLibCheck": true,
-    "types": ["vitest/globals"]
+    "types": [
+      "vitest/globals"
+    ],
+    "resolveJsonModule": true
   },
-  "include": ["src", "__tests__"],
-  "exclude": ["node_modules", "dist"]
+  "include": [
+    "src",
+    "__tests__"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist"
+  ]
 }

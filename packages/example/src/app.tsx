@@ -3,6 +3,9 @@ import ReactEcharts, { useCommand } from '@jswork/react-echarts';
 import '@jswork/react-echarts/style.css';
 import type { EChartsOption, EChartsType } from 'echarts';
 
+// computed at runtime: Vite 8 no longer replaces `define` in dev, so no build-time constant here
+const buildTime = new Date().toLocaleString();
+
 const baseOption: EChartsOption = {
   title: { text: 'ECharts 6.1.0 入门示例' },
   tooltip: {},
@@ -29,7 +32,7 @@ function App() {
 
   return (
     <div className="mx-auto mt-8 w-full max-w-6xl space-y-4 px-4">
-      <div className="badge badge-warning absolute right-0 top-0 m-4">Build Time: {BUILD_TIME}</div>
+      <div className="badge badge-warning absolute right-0 top-0 m-4">Build Time: {buildTime}</div>
 
       <ReactEcharts
         className="rounded-md border border-solid border-gray-300 p-5"

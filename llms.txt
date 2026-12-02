@@ -57,6 +57,9 @@ ReactEcharts.events; // ['loadEcharts']
 ## Behaviour
 
 - Container must have a size; the chart fills it.
+- The chart is mounted into a dedicated child node `.react-echarts__container` (100% x 100%,
+  size set inline). `children` and the spinner render as its siblings, because zrender wipes the
+  mount node's children on init/dispose and React must not own anything inside it.
 - `ResizeObserver` calls `chart.resize()` on container changes.
 - Chart is disposed and the observer disconnected on unmount.
 - Option updates are guarded by `fast-deep-equal`, so an equal new object is a no-op.

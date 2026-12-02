@@ -7,8 +7,15 @@ import { eventBus } from './event-bus';
 import { loadEcharts, type EchartsModule } from './load-echarts';
 import { useCommand } from './use-command';
 
+import { version as PKG_VERSION } from '../package.json';
+
 // @ts-ignore
 import SpinnerSVG from './spinner-1s-200px.svg';
+
+/**
+ * Read from `package.json`, so `src` works the same under tsup, vitest and a vite dev alias.
+ */
+export const VERSION = PKG_VERSION;
 
 export type OnReadyCallback = (params: { chart: EChartsType; echarts: EchartsModule }) => void;
 
@@ -59,6 +66,9 @@ const ReactEchartsRender = forwardRef<HTMLDivElement, ReactEchartsProps>((props,
 
   const [ready, setReady] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
+  // echarts owns this node exclusively: zrender wipes its children (`innerHTML = ''`) on
+  // init/dispose, so React must never render anything inside it.
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const chartRef = useRef<EChartsType | null>(null);
   // the latest props, so the async init effect never reads a stale closure
   const latestRef = useRef({ option, initOptions, theme, onReady });
@@ -77,13 +87,14 @@ const ReactEchartsRender = forwardRef<HTMLDivElement, ReactEchartsProps>((props,
 
   // init / dispose
   useEffect(() => {
-    const el = rootRef.current;
-    if (!el) return;
+    const root = rootRef.current;
+    const el = containerRef.current;
+    if (!root || !el) return;
 
     let disposed = false;
     let chart: EChartsType | null = null;
     const observer = new ResizeObserver(() => chart?.resize());
-    observer.observe(el);
+    observer.observe(root);
 
     loadEcharts(scriptURL)
       .then((echarts) => {
@@ -132,6 +143,12 @@ const ReactEchartsRender = forwardRef<HTMLDivElement, ReactEchartsProps>((props,
 
   return (
     <div {...rest} ref={setRoot} data-component={CLASS_NAME} className={cx(CLASS_NAME, className)}>
+      {/* inline size keeps the chart visible even when `style.css` is not imported */}
+      <div
+        ref={containerRef}
+        className={`${CLASS_NAME}__container`}
+        style={{ width: '100%', height: '100%' }}
+      />
       {!ready && (
         <figure className={`${CLASS_NAME}__spinner`}>
           <img src={SpinnerSVG} alt="loading" role="presentation" aria-hidden="true" />
@@ -145,7 +162,7 @@ const ReactEchartsRender = forwardRef<HTMLDivElement, ReactEchartsProps>((props,
 ReactEchartsRender.displayName = CLASS_NAME;
 
 const ReactEcharts = Object.assign(ReactEchartsRender, {
-  version: __VERSION__,
+  version: VERSION,
   events: EVENTS,
   event: eventBus,
   /**

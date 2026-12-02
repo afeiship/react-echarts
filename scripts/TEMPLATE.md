@@ -60,6 +60,7 @@ ReactEcharts.events; // ['loadEcharts']
 ## notes
 - 容器必须有尺寸（如 `style={{ width: '100%', height: 400 }}`）。
 - 尺寸变化由 `ResizeObserver` 自动 `resize()`，卸载时 `dispose()`。
+- 图表挂载在内部专用容器 `.react-echarts__container`（`width/height: 100%`）上，`children` 与 spinner 作为它的兄弟节点渲染 —— zrender 初始化/销毁会清空容器子节点，React 不能往里塞东西。
 - 脚本只在浏览器侧加载，SSR 下不会触发。
 - CJS 消费者需取 `.default`：`require('@jswork/react-echarts').default`（双格式产物形状一致，没有 `module.exports` 改写魔法）。
 

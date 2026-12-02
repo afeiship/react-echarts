@@ -28,7 +28,7 @@ const createFakeChart = () => ({
 
 const mockEcharts = () => {
   const chart = createFakeChart();
-  const echarts = { init: vi.fn(() => chart), registerTheme: vi.fn() };
+  const echarts = { init: vi.fn((_dom: HTMLElement) => chart), registerTheme: vi.fn() };
   window.echarts = echarts as never;
   return { chart, echarts };
 };
@@ -66,6 +66,45 @@ describe('ReactEcharts (chart)', () => {
     expect(echarts.init).toHaveBeenCalledWith(expect.any(HTMLDivElement), 'dark', {
       renderer: 'svg',
     });
+  });
+
+  it('should mount echarts into a dedicated container, not the root', async () => {
+    const { echarts } = mockEcharts();
+    const { container } = render(<ReactEcharts />);
+
+    await waitFor(() => expect(echarts.init).toHaveBeenCalled());
+    const mountNode = vi.mocked(echarts.init).mock.calls[0][0] as HTMLDivElement;
+    const root = container.firstChild as HTMLDivElement;
+
+    expect(mountNode).not.toBe(root);
+    expect(mountNode.parentElement).toBe(root);
+    expect(mountNode).toHaveClass('react-echarts__container');
+  });
+
+  it('should keep React children outside the echarts container', () => {
+    const { container } = render(<ReactEcharts>fallback</ReactEcharts>);
+    const mountNode = container.querySelector('.react-echarts__container');
+
+    expect(mountNode).toBeEmptyDOMElement();
+    expect(container.querySelector('.react-echarts__spinner')?.parentElement).toHaveClass(
+      'react-echarts'
+    );
+    expect(container).toHaveTextContent('fallback');
+  });
+
+  it('should survive echarts wiping its own container (zrender clears innerHTML)', async () => {
+    const chart = createFakeChart();
+    window.echarts = {
+      init: (dom: HTMLElement) => {
+        dom.innerHTML = '';
+        return chart;
+      },
+    } as never;
+
+    const { container } = render(<ReactEcharts>fallback</ReactEcharts>);
+
+    await waitFor(() => expect(container.querySelector('.react-echarts__spinner')).toBeNull());
+    expect(container).toHaveTextContent('fallback');
   });
 
   it('should hide the spinner once ready', async () => {

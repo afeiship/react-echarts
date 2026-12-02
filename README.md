@@ -24,6 +24,9 @@ pnpm add @jswork/react-echarts echarts
   import '@jswork/react-echarts/style.css';
   import type { EChartsOption, EChartsType } from 'echarts';
 
+  // computed at runtime: Vite 8 no longer replaces `define` in dev, so no build-time constant here
+  const buildTime = new Date().toLocaleString();
+
   const baseOption: EChartsOption = {
     title: { text: 'ECharts 6.1.0 入门示例' },
     tooltip: {},
@@ -50,7 +53,7 @@ pnpm add @jswork/react-echarts echarts
 
     return (
       <div className="mx-auto mt-8 w-full max-w-6xl space-y-4 px-4">
-        <div className="badge badge-warning absolute right-0 top-0 m-4">Build Time: {BUILD_TIME}</div>
+        <div className="badge badge-warning absolute right-0 top-0 m-4">Build Time: {buildTime}</div>
 
         <ReactEcharts
           className="rounded-md border border-solid border-gray-300 p-5"
@@ -119,6 +122,7 @@ ReactEcharts.events; // ['loadEcharts']
 ## notes
 - 容器必须有尺寸（如 `style={{ width: '100%', height: 400 }}`）。
 - 尺寸变化由 `ResizeObserver` 自动 `resize()`，卸载时 `dispose()`。
+- 图表挂载在内部专用容器 `.react-echarts__container`（`width/height: 100%`）上，`children` 与 spinner 作为它的兄弟节点渲染 —— zrender 初始化/销毁会清空容器子节点，React 不能往里塞东西。
 - 脚本只在浏览器侧加载，SSR 下不会触发。
 - CJS 消费者需取 `.default`：`require('@jswork/react-echarts').default`（双格式产物形状一致，没有 `module.exports` 改写魔法）。
 
