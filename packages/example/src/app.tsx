@@ -30,14 +30,16 @@ function App() {
   }, [chart]);
 
   return (
-    <div className="mx-auto mt-8 w-full max-w-6xl space-y-4 px-4">
+    <div className="mx-auto mt-8 w-full max-w-4xl space-y-4 px-4">
       <div className="badge badge-warning absolute right-0 top-0 m-4">Build Time: {buildTime}</div>
 
       <ReactEcharts
         className="rounded-md border border-solid border-gray-300 p-5"
         style={{ width: '100%', height: 500 }}
         option={opt}
-        onReady={({ chart }) => setChart(chart)}
+        onReady={({ chart, echarts }) => {
+          setChart(chart);
+        }}
       />
 
       <ReactEcharts
