@@ -29,7 +29,6 @@ import '@jswork/react-echarts/style.css';
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `name` | `string` | `'@'` | Identity name used by the event bus |
 | `option` | `EChartsOption` | `{}` | Chart option, applied only when deeply changed |
 | `initOptions` | `EChartsInitOpts` | `undefined` | Third argument of `echarts.init` |
 | `theme` | `string \| object \| null` | `null` | Theme name or theme object |
@@ -40,18 +39,12 @@ import '@jswork/react-echarts/style.css';
 
 All native `div` props are forwarded. The root always carries `data-component="react-echarts"`.
 
-## Hooks and statics
+## Statics
 
 ```tsx
-import ReactEcharts, { useCommand } from '@jswork/react-echarts';
-
-const { loadEcharts } = useCommand(); // or useCommand('my-chart')
-loadEcharts(); // preload the script of the instance named 'my-chart'
-
-ReactEcharts.loadEcharts(); // preload without an instance
+ReactEcharts.preload(); // preload the echarts script without rendering a chart
+ReactEcharts.preload('https://example.com/echarts.min.js'); // custom script URL
 ReactEcharts.version; // package version
-ReactEcharts.event; // shared EventMitt bus
-ReactEcharts.events; // ['loadEcharts']
 ```
 
 ## Behaviour

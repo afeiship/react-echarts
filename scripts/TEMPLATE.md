@@ -26,7 +26,6 @@ __GENERATE_DAPP__
 
 | prop | type | default | description |
 | --- | --- | --- | --- |
-| `name` | `string` | `'@'` | 事件总线身份名，配合 `useCommand(name)` 寻址 |
 | `option` | `EChartsOption` | `{}` | echarts 配置，深度相等时不会重复 `setOption` |
 | `initOptions` | `EChartsInitOpts` | `undefined` | 传给 `echarts.init` 的第三参，如 `{ renderer: 'svg' }` |
 | `theme` | `string \| object \| null` | `null` | 传给 `echarts.init` 的主题名或主题对象 |
@@ -37,24 +36,13 @@ __GENERATE_DAPP__
 
 其余 `div` 原生属性全部透传；根节点固定带 `data-component="react-echarts"`，不可被 props 覆盖。
 
-## hooks
-
-```tsx
-import { useCommand } from '@jswork/react-echarts';
-
-const { loadEcharts } = useCommand(); // 或 useCommand('my-chart') 指定 name
-loadEcharts(); // 通过事件总线让对应实例预加载 echarts 脚本
-```
-
-也支持直接预加载，不依赖任何实例：
+## preload
 
 ```tsx
 import ReactEcharts from '@jswork/react-echarts';
 
-ReactEcharts.loadEcharts();
+ReactEcharts.preload(); // 不渲染图表的情况下，提前加载 CDN 上的 echarts 脚本
 ReactEcharts.version; // 当前版本号
-ReactEcharts.event; // 共享的 EventMitt 实例
-ReactEcharts.events; // ['loadEcharts']
 ```
 
 ## notes
