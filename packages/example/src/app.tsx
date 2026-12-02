@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import ReactEcharts, { useCommand } from '@jswork/react-echarts';
+import ReactEcharts from '@jswork/react-echarts';
 import '@jswork/react-echarts/style.css';
 import type { EChartsOption, EChartsType } from 'echarts';
 
@@ -24,7 +24,6 @@ const nextOption: EChartsOption = {
 function App() {
   const [chart, setChart] = useState<EChartsType>();
   const [opt, setOpt] = useState<EChartsOption>(baseOption);
-  const { loadEcharts } = useCommand();
 
   useEffect(() => {
     window['ins'] = chart;
@@ -52,7 +51,7 @@ function App() {
         <button className="btn btn-primary" onClick={() => setOpt(nextOption)}>
           SetNewOption
         </button>
-        <button className="btn" onClick={() => loadEcharts()}>
+        <button className="btn" onClick={() => ReactEcharts.preload()}>
           Preload Echarts
         </button>
       </div>
