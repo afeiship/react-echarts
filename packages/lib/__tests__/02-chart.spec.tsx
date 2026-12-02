@@ -156,4 +156,16 @@ describe('ReactEcharts (chart)', () => {
       'https://cdnjs.cloudflare.com/ajax/libs/echarts/6.1.0/echarts.min.js'
     );
   });
+
+  it('should not double-load when preload() runs after the chart is ready', async () => {
+    const { echarts } = mockEcharts();
+
+    render(<ReactEcharts />);
+    await waitFor(() => expect(echarts.init).toHaveBeenCalled());
+    const preloadResult = await ReactEcharts.preload();
+
+    // window.echarts already present: resolves to the same namespace, no second script load
+    expect(preloadResult.init).toBe(echarts.init);
+    expect(loadEcharts).toHaveBeenCalledTimes(2);
+  });
 });

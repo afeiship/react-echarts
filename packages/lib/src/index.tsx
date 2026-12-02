@@ -19,11 +19,6 @@ export type OnReadyCallback = (params: { chart: EChartsType; echarts: EchartsMod
 
 export type ReactEchartsProps = React.ComponentPropsWithRef<'div'> & {
   /**
-   * The identity name, used by `useCommand` to address this instance.
-   * @default '@'
-   */
-  name?: string;
-  /**
    * The echarts option object.
    * @default {}
    */
@@ -51,7 +46,8 @@ export type ReactEchartsProps = React.ComponentPropsWithRef<'div'> & {
 
 const ReactEchartsRender = forwardRef<HTMLDivElement, ReactEchartsProps>((props, ref) => {
   const {
-    className,    option = {},
+    className,
+    option = {},
     initOptions,
     theme,
     scriptURL = SCRIPT_URL,
