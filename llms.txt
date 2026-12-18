@@ -65,3 +65,10 @@ export type ReactEchartsProps = React.ComponentPropsWithRef<'div'> & { ... };
 export type OnReadyCallback = (params: { chart: EChartsType; echarts: EchartsModule }) => void;
 export type { EChartsOption, EChartsInitOpts, EChartsType } from 'echarts';
 ```
+
+## Tooling
+
+Single-package workspace: rslib builds ESM + d.ts with a standalone `style.css`,
+Rspress serves the docs site (`__sites__/`) with live `jsx preview` demos and PWA,
+Rstest runs the `__tests__/` suite with happy-dom. Commands: `pnpm build`, `pnpm dev`,
+`pnpm test`, `pnpm typecheck`, `pnpm docs:build`.

@@ -1,8 +1,0 @@
-@import "tailwindcss";
-@plugin "daisyui" {
-  themes: emerald --default;
-}
-
-@config "../tailwind.config.js";
-
-/* Your custom CSS here */

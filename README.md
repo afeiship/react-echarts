@@ -1,129 +1,89 @@
 # react-echarts
-> Echarts for react.
 
-[![version][version-image]][version-url]
-[![license][license-image]][license-url]
-[![download][download-image]][download-url]
+Echarts for react.
 
-## installation
-```shell
-pnpm add @jswork/react-echarts echarts
+React 18/19 函数组件封装的 ECharts 图表容器。echarts 运行时从 CDN 懒加载，不会打进业务包；`echarts` 只用于类型推导。
+
+```jsx
+import ReactEcharts from '@jswork/react-echarts';
+import '@jswork/react-echarts/style.css';
+
+<ReactEcharts
+  style={{ width: '100%', height: 400 }}
+  option={{ xAxis: { data: ['A', 'B'] }, yAxis: {}, series: [{ type: 'bar', data: [1, 2] }] }}
+  onReady={({ chart }) => chart.on('click', console.log)}
+/>;
 ```
 
-`echarts` 只用于类型推导，运行时的 echarts 由组件从 CDN 注入，不会被打进业务包。
+样式是独立产物 `dist/style.css`，从 `exports["./style.css"]` 引入，JS 里不带样式副作用。
 
-## usage
-1. import css
-  ```css
-  @import "@jswork/react-echarts/style.css";
-  ```
-2. import js
-  ```js
-  import { useEffect, useState } from 'react';
-  import ReactEcharts from '@jswork/react-echarts';
-  import '@jswork/react-echarts/style.css';
-  import type { EChartsOption, EChartsType } from 'echarts';
+## Props
 
-  // computed at runtime: Vite 8 no longer replaces `define` in dev, so no build-time constant here
-  const buildTime = new Date().toLocaleString();
-
-  const baseOption: EChartsOption = {
-    title: { text: 'ECharts 6.1.0 入门示例' },
-    tooltip: {},
-    legend: { data: ['销量'] },
-    xAxis: { data: ['衬衫', '羊毛衫', '雪纺衫', '裤子', '高跟鞋', '袜子'] },
-    yAxis: {},
-    series: [{ name: '销量', type: 'bar', data: [5, 20, 36, 10, 10, 20] }],
-  };
-
-  const nextOption: EChartsOption = {
-    ...baseOption,
-    title: { text: 'ECharts 6.1.0 - 数据已更新' },
-    series: [{ name: '销量', type: 'bar', data: [1, 10, 56, 12, 16, 10] }],
-  };
-
-  function App() {
-    const [chart, setChart] = useState<EChartsType>();
-    const [opt, setOpt] = useState<EChartsOption>(baseOption);
-
-    useEffect(() => {
-      window['ins'] = chart;
-    }, [chart]);
-
-    return (
-      <div className="mx-auto mt-8 w-full max-w-6xl space-y-4 px-4">
-        <div className="badge badge-warning absolute right-0 top-0 m-4">Build Time: {buildTime}</div>
-
-        <ReactEcharts
-          className="rounded-md border border-solid border-gray-300 p-5"
-          style={{ width: '100%', height: 500 }}
-          option={opt}
-          onReady={({ chart }) => setChart(chart)}
-        />
-
-        <ReactEcharts
-          className="rounded-md border border-solid border-gray-300 p-5"
-          style={{ width: '100%', height: 300 }}
-          option={opt}
-          theme="dark"
-        />
-
-        <div className="flex gap-2">
-          <button className="btn btn-primary" onClick={() => setOpt(nextOption)}>
-            SetNewOption
-          </button>
-          <button className="btn" onClick={() => ReactEcharts.preload()}>
-            Preload Echarts
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  export default App;
-  ```
-
-## props
-
-| prop | type | default | description |
+| Prop | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
 | `option` | `EChartsOption` | `{}` | echarts 配置，深度相等时不会重复 `setOption` |
 | `initOptions` | `EChartsInitOpts` | `undefined` | 传给 `echarts.init` 的第三参，如 `{ renderer: 'svg' }` |
 | `theme` | `string \| object \| null` | `null` | 传给 `echarts.init` 的主题名或主题对象 |
 | `scriptURL` | `string` | `…/echarts/6.1.0/echarts.min.js` | echarts 脚本地址 |
-| `onReady` | `({ chart, echarts }) => void` | `undefined` | 实例就绪回调，`chart` 为 `EChartsType` |
+| `onReady` | `({ chart, echarts }) => void` | `undefined` | 实例就绪回调 |
 | `className` | `string` | `''` | 追加类名，与基础类 `react-echarts` 合并 |
 | `ref` | `Ref<HTMLDivElement>` | `undefined` | 指向根节点 |
 
 其余 `div` 原生属性全部透传；根节点固定带 `data-component="react-echarts"`，不可被 props 覆盖。
 
-## preload
+## Statics
 
 ```tsx
 import ReactEcharts from '@jswork/react-echarts';
 
-ReactEcharts.preload(); // 不渲染图表的情况下，提前加载 CDN 上的 echarts 脚本
+ReactEcharts.preload(); // 不渲染图表的情况下，提前加载 CDN 脚本
+ReactEcharts.preload('https://example.com/echarts.min.js'); // 自定义地址
 ReactEcharts.version; // 当前版本号
 ```
 
-## notes
+## Notes
+
 - 容器必须有尺寸（如 `style={{ width: '100%', height: 400 }}`）。
 - 尺寸变化由 `ResizeObserver` 自动 `resize()`，卸载时 `dispose()`。
-- 图表挂载在内部专用容器 `.react-echarts__container`（`width/height: 100%`）上，`children` 与 spinner 作为它的兄弟节点渲染 —— zrender 初始化/销毁会清空容器子节点，React 不能往里塞东西。
+- 图表挂载在内部专用容器 `.react-echarts__container`（`width/height: 100%`）上；`children` 与 spinner 作为它的兄弟节点渲染 —— zrender 初始化/销毁会清空容器子节点，React 不能往里塞东西。
 - 脚本只在浏览器侧加载，SSR 下不会触发。
-- CJS 消费者需取 `.default`：`require('@jswork/react-echarts').default`（双格式产物形状一致，没有 `module.exports` 改写魔法）。
 
-## preview
+## 工程
+
+工程侧采用 **rslib** 打包（ESM + d.ts + 独立 css），**Rspress** 出文档和可交互 demo，**Rstest** 跑测试。文档里的 `` ```jsx preview `` 代码块会被实时编译成组件预览 —— 不需要单独的 example 工程，也不用 iframe 套壳。
+
+```bash
+pnpm install
+pnpm dev         # Rspress 文档站（改 src 即时热更新，端口 4321）
+pnpm test        # 跑测试
+pnpm build       # 构建库到 dist/
+pnpm typecheck   # 类型检查
+pnpm docs:build  # 构建静态文档站到 doc_build/
+pnpm release     # release-it 发版
+```
+
+## 目录
+
+```text
+├── src/
+│   ├── react-echarts.tsx       组件本体 + props 定义
+│   ├── constants.ts / load-echarts.ts / spinner.ts
+│   └── style.css               组件样式（独立产物）
+├── __sites__/                  文档站（Rspress root）
+│   ├── _meta.json              侧边栏顺序
+│   ├── index.mdx               首页
+│   ├── react-echarts.mdx       组件文档
+│   └── public/                 PWA manifest / icon / sw
+├── docs/                       AI 协作产出的 markdown，不参与构建
+├── __tests__/                  Rstest 用例
+├── rslib.config.ts             库构建
+└── rspress.config.ts           文档站
+```
+
+## 预览
+
 - https://afeiship.github.io/react-echarts/
 
-## license
-Code released under [the MIT license](https://github.com/afeiship/react-echarts/blob/master/LICENSE.txt).
+## License
 
-[version-image]: https://img.shields.io/npm/v/@jswork/react-echarts
-[version-url]: https://npmjs.org/package/@jswork/react-echarts
-
-[license-image]: https://img.shields.io/npm/l/@jswork/react-echarts
-[license-url]: https://github.com/afeiship/react-echarts/blob/master/LICENSE.txt
-
-[download-image]: https://img.shields.io/npm/dm/@jswork/react-echarts
-[download-url]: https://www.npmjs.com/package/@jswork/react-echarts
+Code released under [the MIT license](https://github.com/afeiship/react-echarts/blob/main/LICENSE.txt).

@@ -1,0 +1,67 @@
+---
+title: 介绍
+---
+
+# react-echarts
+
+React 函数组件封装的 ECharts 图表容器。echarts 运行时由 CDN 懒加载，不进业务包；`echarts` 只作为类型依赖。
+
+```jsx preview
+import ReactEcharts from '@jswork/react-echarts';
+
+const option = {
+  title: { text: 'ECharts 6.1.0 入门示例' },
+  tooltip: {},
+  legend: { data: ['销量'] },
+  xAxis: { data: ['衬衫', '羊毛衫', '雪纺衫', '裤子', '高跟鞋', '袜子'] },
+  yAxis: {},
+  series: [{ name: '销量', type: 'bar', data: [5, 20, 36, 10, 10, 20] }],
+};
+
+export default () => (
+  <ReactEcharts
+    style={{ width: '100%', height: 360 }}
+    option={option}
+  />
+);
+```
+
+## 特点
+
+- CDN 懒加载 echarts，组件本身不打包 echarts 运行时
+- `option` 深度相等时不重复 `setOption`，避免无谓重绘
+- `ResizeObserver` 自动 `resize()`，卸载时 `dispose()`
+- 图表挂在专用容器上，`children` 作为兄弟节点渲染，互不干扰
+- 支持 `ref` 转发、`onReady` 回调与无渲染的 `preload()`
+
+## 安装
+
+```bash
+pnpm add @jswork/react-echarts echarts
+```
+
+## 使用
+
+```jsx
+import ReactEcharts from '@jswork/react-echarts';
+import '@jswork/react-echarts/style.css';
+
+export default () => (
+  <ReactEcharts
+    style={{ width: '100%', height: 400 }}
+    option={{ xAxis: { data: ['A', 'B'] }, yAxis: {}, series: [{ type: 'bar', data: [1, 2] }] }}
+  />
+);
+```
+
+样式是独立产物 `dist/style.css`，通过 `exports["./style.css"]` 暴露，**不会**被 JS 自动注入——引不引由使用方决定。
+
+## 命令
+
+```bash
+pnpm dev         # Rspress 文档站开发服务器（默认端口 4321）
+pnpm build       # 构建库到 dist/
+pnpm test        # 跑测试
+pnpm typecheck   # 类型检查
+pnpm docs:build  # 构建静态文档站到 doc_build/
+```

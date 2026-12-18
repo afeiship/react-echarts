@@ -1,0 +1,97 @@
+# ReactEcharts
+
+ECharts 图表容器组件。echarts 运行时由 CDN 懒加载，组件本身只依赖 `echarts` 的类型。
+
+文档示例使用 Tailwind CSS 编写，重点看 `ReactEcharts` 的用法即可。
+
+## 基础用法
+
+容器必须有尺寸（如 `style={{ width: '100%', height: 400 }}`），图表会自动铺满。
+
+```jsx preview
+import ReactEcharts from '@jswork/react-echarts';
+
+const option = {
+  tooltip: { trigger: 'axis' },
+  xAxis: { type: 'category', data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] },
+  yAxis: { type: 'value' },
+  series: [{ data: [120, 200, 150, 80, 70, 110, 130], type: 'bar' }],
+};
+
+export default () => (
+  <div className="rounded-xl border border-slate-200 bg-white p-4">
+    <ReactEcharts className="rounded-lg" style={{ width: '100%', height: 320 }} option={option} />
+  </div>
+);
+```
+
+## 动态更新 option
+
+`option` 变化会同步到图表实例；深度相等的新对象会被跳过，不会重复 `setOption`。
+
+```jsx preview
+import { useState } from 'react';
+import ReactEcharts from '@jswork/react-echarts';
+
+const makeOption = (data) => ({
+  title: { text: '点击按钮更新数据' },
+  xAxis: { data: ['A', 'B', 'C', 'D'] },
+  yAxis: {},
+  series: [{ type: 'bar', data }],
+});
+
+export default () => {
+  const [data, setData] = useState([5, 20, 36, 10]);
+  return (
+    <div className="space-y-3">
+      <button
+        type="button"
+        className="rounded-lg bg-blue-600 px-3 py-1.5 text-sm text-white"
+        onClick={() => setData(data.map((n) => Math.max(1, Math.round(n * (0.6 + Math.random() * 0.8)))))}
+      >
+        换一组数据
+      </button>
+      <ReactEcharts style={{ width: '100%', height: 300 }} option={makeOption(data)} />
+    </div>
+  );
+};
+```
+
+## onReady 与主题
+
+`onReady` 在实例就绪后触发一次，可拿到 `chart` 与 `echarts` 命名空间；`theme="dark"` 使用 ECharts 内置暗色主题。
+
+```jsx preview
+import ReactEcharts from '@jswork/react-echarts';
+
+const option = {
+  xAxis: { data: ['A', 'B', 'C'] },
+  yAxis: {},
+  series: [{ type: 'bar', data: [3, 6, 4] }],
+};
+
+export default () => (
+  <ReactEcharts
+    style={{ width: '100%', height: 260 }}
+    option={option}
+    theme="dark"
+    onReady={({ chart }) => chart.on('click', (params) => console.log(params.name))}
+  />
+);
+```
+
+## 预加载脚本
+
+`ReactEcharts.preload()` 不渲染图表即可提前加载 CDN 脚本：
+
+```jsx
+import ReactEcharts from '@jswork/react-echarts';
+
+ReactEcharts.preload(); // 默认 6.1.0 CDN
+ReactEcharts.preload('https://example.com/echarts.min.js'); // 自定义地址
+ReactEcharts.version; // 当前版本号
+```
+
+## API
+
+<API moduleName="ReactEcharts" />
